@@ -2,41 +2,36 @@ package main
 
 import (
 	"fmt"
-	"io"
-	"os"
+
 	"net"
 )
 
-func main(){
+func main() {
+
 	fmt.Println("Listening to 6380.......")
 
-	l,err := net.Listen("tcp",":6380")
-	if err != nil{
+	l, err := net.Listen("tcp", ":6380")
+	if err != nil {
 		fmt.Println(err)
 
 	}
 	//COnnection Check || LISTEN
 	conn, err := l.Accept()
-	if err != nil{
+	if err != nil {
 		fmt.Println(err)
-	
 
 	}
 	defer conn.Close()
 
 	for {
-		buf := make([]byte, 1024)
-
-		_,err := conn.Read(buf)
-		if err != nil{
-			if err == io.EOF{
-				return
-			}
-			fmt.Println("Error from client", err.Error())
+		resp := NewResp(conn)
+		value, err := resp.Read()
+		if err != nil {
+			fmt.Println(err)
 			return
-			os.Exit(1)
-	
 		}
+
+		fmt.Println(value)
 		conn.Write([]byte("+OK\r\n"))
 	}
 }
